@@ -1,0 +1,314 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>ItemsAPI</name>
+    </assembly>
+    <members>
+        <member name="T:ItemsAPI.Builders.LootItemBuilder">
+            <summary>
+            Builder for loot items (ItemMiscellany).
+            </summary>
+        </member>
+        <member name="P:ItemsAPI.Builders.LootItemBuilder.Items">
+            <summary>
+            List of registered loot items built or to be built.
+            </summary>
+        </member>
+        <member name="M:ItemsAPI.Builders.LootItemBuilder.Initialize">
+            <summary>
+            Initialize required objects for loot items builder.
+            </summary>
+            <exception cref="T:System.NullReferenceException">Thrown if a required object is not ready yet.</exception>
+        </member>
+        <member name="M:ItemsAPI.Builders.LootItemBuilder.RegisterAssetBundle(UnityEngine.AssetBundle)">
+            <summary>
+            Register an asset bundle to allow its assets to be used for an item.
+            </summary>
+            <param name="bundle">The asset bundle.</param>
+        </member>
+        <member name="M:ItemsAPI.Builders.LootItemBuilder.RegisterItem(ItemsAPI.Descriptors.LootItemDescriptor)">
+            <summary>
+            Register an item to be build with a LootItemDescriptor.
+            </summary>
+            <param name="itemDescriptor">The loot item descriptor.</param>
+            <returns>The registered loot item descriptor.</returns>
+        </member>
+        <member name="M:ItemsAPI.Builders.LootItemBuilder.BuildAllItems">
+            <summary>
+            Build all previously registered items.
+            </summary>
+            <returns>A list of registered item IDs.</returns>
+            <exception cref="T:System.Collections.Generic.KeyNotFoundException">Thrown if an asset could not be loaded from a bundle.</exception>
+            <exception cref="T:UnityEngine.MissingComponentException">Thrown if the LootingLevelObject component is missing from a prefab.</exception>
+            <exception cref="T:System.Exception">Thrown if a property is missing from ExcelDataManager.</exception>
+        </member>
+        <member name="T:ItemsAPI.Enums.KeyGroup">
+            <summary>
+            KeyGroup categories for items.
+            </summary>
+        </member>
+        <member name="M:ItemsAPI.Enums.KeyGroupExtensions.ToGameString(ItemsAPI.Enums.KeyGroup)">
+            <summary>
+            Retrieve the associated string value for key groups.
+            </summary>
+            <param name="keyGroup">The key group</param>
+            <returns>The string value</returns>
+        </member>
+        <member name="T:ItemsAPI.Helpers.AssetTools">
+            <summary>
+            Utility methods related to assets.
+            </summary>
+        </member>
+        <member name="M:ItemsAPI.Helpers.AssetTools.FixPrefabShaders(UnityEngine.GameObject)">
+            <summary>
+            Fix all potentially corrupted shader of a prefab.
+            </summary>
+            <remarks>
+            This methods finds any usage of a shader already
+            present in the game for a prefab loaded from a
+            bundle and replace it to prevent corruptions.
+            </remarks>
+            <param name="prefab">The prefab to patch.</param>
+        </member>
+        <member name="M:ItemsAPI.Helpers.AssetTools.FixMeshSlicers(MMLootingObjectTable,UnityEngine.GameObject)">
+            <summary>
+            Fix all MeshSlicer and MeshSlicerFragmentScript component of a prefab.
+            </summary>
+            <remarks>
+            This methods rebinds all gameobjects used by MeshSlicer and
+            MeshSlicerFragmentScript to existing instances of the same
+            gameobjects.
+            </remarks>
+            <param name="sourceTable">A LootingObjectTable where the methods will search for existing MeshSlicer and MeshSlicerFragmentScript.</param>
+            <param name="prefab">The prefab to patch.</param>
+            <exception cref="T:System.Exception">Thrown if no MeshSlicer or MeshSlicerFragmentScript can be find in the lootingObjectTable.</exception>
+        </member>
+        <member name="T:ItemsAPI.Helpers.ReflectionTools">
+            <summary>
+            Utility methods related to reflection.
+            </summary>
+        </member>
+        <member name="M:ItemsAPI.Helpers.ReflectionTools.GetFieldOrProperty(System.Object,System.String)">
+            <summary>
+            Allow access to any field or property (even private) of an object.
+            </summary>
+            <param name="instance">The object to inspect.</param>
+            <param name="name">The name of the field or property.</param>
+            <returns>The content of the field or property.</returns>
+            <exception cref="T:System.Exception">Thrown if field or property can't be found.</exception>
+        </member>
+        <member name="M:ItemsAPI.Helpers.ReflectionTools.GetFieldOrProperty``1(System.Object,System.String)">
+            <summary>
+            Allow access to any field or property (even private) of an object and cast it to a specific type.
+            </summary>
+            <typeparam name="T">The type of the field or property.</typeparam>
+            <param name="instance">The object to inspect.</param>
+            <param name="name">The name of the field or property.</param>
+            <returns>The content of the field or property.</returns>
+            <exception cref="T:System.Exception">Thrown if field or property can't be found.</exception>
+        </member>
+        <member name="M:ItemsAPI.Helpers.ReflectionTools.SetFieldOrProperty(System.Object,System.String,System.Object)">
+            <summary>
+            Assign a value to any field or property (even private) of an object.
+            </summary>
+            <param name="instance">The object to inspect.</param>
+            <param name="name">The name of the field or property.</param>
+            <param name="value">The value to assign.</param>
+            <exception cref="T:System.Exception">Thrown if field or property can't be found.</exception>
+        </member>
+        <member name="T:ItemsAPI.Helpers.LocalizationTools">
+            <summary>
+            Utility methods related to localization.
+            </summary>
+        </member>
+        <member name="M:ItemsAPI.Helpers.LocalizationTools.GetAvailableLocalizationKeys">
+            <summary>
+            Returns all the available langage keys (en, fr, etc...) of the game.
+            </summary>
+            <returns>An array of localization langage string.</returns>
+        </member>
+        <member name="T:ItemsAPI.Descriptors.LootItemDescriptor">
+            <summary>
+            A custom loot item descriptor
+            </summary>
+        </member>
+        <member name="M:ItemsAPI.Descriptors.LootItemDescriptor.#ctor(System.String,System.String,System.String)">
+            <summary>
+            A custom loot item descriptor
+            </summary>
+        </member>
+        <member name="P:ItemsAPI.Descriptors.LootItemDescriptor.MasterId">
+            <summary>
+            Unique item ID (automatically set on runtime).
+            </summary>
+        </member>
+        <member name="P:ItemsAPI.Descriptors.LootItemDescriptor.LootingObjectId">
+            <summary>
+            Unique looting object ID for looting table declaration.
+            </summary>
+        </member>
+        <member name="P:ItemsAPI.Descriptors.LootItemDescriptor.PrefabAssetName">
+            <summary>
+            Prefab asset name used in asset bundle.
+            </summary>
+        </member>
+        <member name="P:ItemsAPI.Descriptors.LootItemDescriptor.IconSpriteAssetId">
+            <summary>
+            Icon asset name used in asset bundle.
+            </summary>
+        </member>
+        <member name="P:ItemsAPI.Descriptors.LootItemDescriptor.PosterIconSpriteId">
+            <summary>
+            Poster icon asset name used in asset bundle.
+            </summary>
+        </member>
+        <member name="P:ItemsAPI.Descriptors.LootItemDescriptor.DefaultItemName">
+            <summary>
+            Item name as it will appear in game.
+            </summary>
+            <remarks>
+            Used only if there's no localized name for the current language.
+            </remarks>
+        </member>
+        <member name="P:ItemsAPI.Descriptors.LootItemDescriptor.LocalizedItemNames">
+            <summary>
+            Item localized names by language.
+            </summary>
+        </member>
+        <member name="P:ItemsAPI.Descriptors.LootItemDescriptor.MinPrice">
+            <summary>
+            Minimum sell price.
+            </summary>
+        </member>
+        <member name="P:ItemsAPI.Descriptors.LootItemDescriptor.MaxPrice">
+            <summary>
+            Maximum sell price.
+            </summary>
+        </member>
+        <member name="P:ItemsAPI.Descriptors.LootItemDescriptor.Weight">
+            <summary>
+            Item's weight (in grams).
+            </summary>
+        </member>
+        <member name="P:ItemsAPI.Descriptors.LootItemDescriptor.KeyGroup">
+            <summary>
+            Defines where the item is allow to spawn.
+            </summary>
+        </member>
+        <member name="P:ItemsAPI.Descriptors.LootItemDescriptor.AttachSocketName">
+            <summary>
+            Name of the gameobject used to attach the item to the MimicPuppet actor (must have a SocketNodeMarker component).
+            </summary>
+            <remarks>
+            The game will search for SocketNodeMarker with the same name inside the MimicPuppet actor, instanciate the item
+            as a child of the gameobject and copy the item's SocketNodeMarker transform to its root transform.
+            </remarks>
+            <example>
+            holdWeaponSocket,
+            holdMeleeSocket,
+            holdFlashlightSocket,
+            Weapon_guitar,
+            twoHandCarryCargoSocket,
+            socket_scrap_boxcar,
+            necklaceSocket,
+            petalhatSocket,
+            holdGatSocket,
+            holdfrogheadgearSocket,
+            holdchickenheadgearSocket,
+            holdpumpkinheadgearSocket,
+            holdCapSocket,
+            holdGlassSocket
+            </example>
+        </member>
+        <member name="P:ItemsAPI.Descriptors.LootItemDescriptor.PuppetHandheldState">
+            <summary>
+            The way actors will hold the item.
+            </summary>
+        </member>
+        <member name="P:ItemsAPI.Descriptors.LootItemDescriptor.IsHideWhenEmote">
+            <summary>
+            Whether the item is hidden during an emote.
+            </summary>
+        </member>
+        <member name="P:ItemsAPI.Descriptors.LootItemDescriptor.ForbidChange">
+            <summary>
+            Whether the player can't change the selected inventory slot when he hold this item.
+            </summary>
+        </member>
+        <member name="P:ItemsAPI.Descriptors.LootItemDescriptor.IsExchangeableOnVendingMachine">
+            <summary>
+            Whether the item can be exchanged with heal bottle on vending machines.
+            </summary>
+        </member>
+        <member name="P:ItemsAPI.Descriptors.LootItemDescriptor.IsPreservedOnWipe">
+            <summary>
+            Whether the items in the tram are preserved when everybody dies on a map.
+            </summary>
+        </member>
+        <member name="P:ItemsAPI.Descriptors.LootItemDescriptor.IsHidingCamera">
+            <summary>
+            Whether it hides the camera when holding the item.
+            </summary>
+        </member>
+        <member name="P:ItemsAPI.Descriptors.LootItemDescriptor.DefaultSpawnRate">
+            <summary>
+            Spawn rate of the item. The lower the value is the rarest the item will appear.
+            </summary>
+            <remarks>
+            Used only if there's no spawn rate defined by map.
+            The impact of the value mostly depends of the other items (including vanilla) spawn rates.
+            The chance of an item to spawn is also drived by its KeyGroup and the total quantity of
+            items to spawn is limited by its mean price.
+            </remarks>
+        </member>
+        <member name="P:ItemsAPI.Descriptors.LootItemDescriptor.SpawnRateByMap">
+            <summary>
+            Spawn rate by map ID.
+            </summary>
+        </member>
+        <member name="M:ItemsAPI.Descriptors.LootItemDescriptor.AddLocalizedItemName(System.String,System.String)">
+            <summary>
+            Defines the item's name for a specific language.
+            </summary>
+            <param name="lang">The lang identifier.</param>
+            <param name="name">The name of the item.</param>
+            <returns>The current instance.</returns>
+            <exception cref="T:System.ArgumentException">Thrown if the lang parameter is not recognized by the game.</exception>
+        </member>
+        <member name="M:ItemsAPI.Descriptors.LootItemDescriptor.AddLocalizedItemName(System.Collections.Generic.IDictionary{System.String,System.String})">
+            <summary>
+            Defines the item's name for multiple languages at the same time.
+            </summary>
+            <param name="names">A lang/name dictionnary.</param>
+            <returns>The current instance.</returns>
+            <exception cref="T:System.ArgumentException">Thrown if any lang parameter is not recognized by the game.</exception>
+        </member>
+        <member name="M:ItemsAPI.Descriptors.LootItemDescriptor.GetLocalizationItemName">
+            <summary>
+            Create a LocalizationData object for the current item.
+            </summary>
+            <returns>The LocalizationData_MasterData object</returns>
+        </member>
+        <member name="M:ItemsAPI.Descriptors.LootItemDescriptor.SetMapSpawnRate(System.Int32,System.Int32)">
+            <summary>
+            Defines the spawn rate for a specific map ID.
+            </summary>
+            <param name="mapId">The map ID.</param>
+            <param name="spawnRate">The spawn rate.</param>
+            <returns>The current instance.</returns>
+        </member>
+        <member name="M:ItemsAPI.Descriptors.LootItemDescriptor.GetMapSpawnRate(System.Int32)">
+            <summary>
+            Retrieves the spawn rate for a specific map (even if it hasn't been cleary defined).
+            </summary>
+            <param name="mapId">The map ID.</param>
+            <returns>Spawn rate</returns>
+        </member>
+        <member name="M:ItemsAPI.Descriptors.LootItemDescriptor.GetItemMiscellany">
+            <summary>
+            Create an ItemMiscellany object for the current item.
+            </summary>
+            <returns>The ItemMiscellany_MasterData object</returns>
+        </member>
+    </members>
+</doc>

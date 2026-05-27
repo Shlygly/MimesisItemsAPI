@@ -1,0 +1,9 @@
+{
+    "name": "ItemsAPI",
+    "description": "A library that provides item creation tools for Mimesis",
+    "version_number": "0.1.0",
+    "website_url": "https://github.com/Shlygly/MimesisItemsAPI",
+    "dependencies": [
+        "LavaGang-MelonLoader-0.7.2"
+    ]
+}
