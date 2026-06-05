@@ -22,13 +22,13 @@ Until then, here is a short guide on how to use the API:
 4. Create a MelonLoader mod project
 5. Add `ItemsAPI.dll` as a project dependency (keep `ItemsAPI.xml` in the same directory to access the documentation)
 6. Load your AssetBundle during `OnInitializeMelon`
-7. Register it in ItemsAPI using `LootItemBuilder.RegisterAssetBundle`
-8. Create a new `LootItemDescriptor` instance with:
+7. Register it in ItemsAPI using `ItemBuilder.RegisterAssetBundle`
+8. Create a new `MiscItemDescriptor` or `ConsumableItemDescriptor` instance with:
    - a unique object ID,
    - the prefab asset name from your bundle,
    - and the display name of the item
 9. Configure the other properties (price, weight, spawn rate, etc.)
-10. Register your new item with `LootItemBuilder.RegisterItem`
+10. Register your new item with `ItemBuilder.RegisterItem`
 11. Enjoy your new item!
 
 ## FAQ

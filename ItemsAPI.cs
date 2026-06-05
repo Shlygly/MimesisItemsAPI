@@ -1,6 +1,6 @@
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(ItemsAPI.ItemsAPI), "ItemsAPI", "0.1.0", "Shlygly", null)]
+[assembly: MelonInfo(typeof(ItemsAPI.ItemsAPI), "ItemsAPI", "0.2.0", "Shlygly", null)]
 [assembly: MelonGame("ReLUGames", "MIMESIS")]
 [assembly: MelonColor(255, 0, 128, 0)]
 

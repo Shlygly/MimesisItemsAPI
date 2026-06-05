@@ -671,14 +671,20 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<Compile Include="Builders\LootItemBuilder.cs" />
+		<Compile Include="Builders\ItemBuilder.cs" />
+		<Compile Include="Builders\VendingMachineBuilder.cs" />
+		<Compile Include="Descriptors\ConsumableItemDescriptor.cs" />
+		<Compile Include="Descriptors\ItemDescriptor.cs" />
+		<Compile Include="Descriptors\VendingMachineDescriptor.cs" />
 		<Compile Include="Enums\KeyGroup.cs" />
 		<Compile Include="Helpers\AssetTools.cs" />
-		<Compile Include="Descriptors\LootItemDescriptor.cs" />
+		<Compile Include="Descriptors\MiscItemDescriptor.cs" />
 		<Compile Include="Helpers\ReflectionTools.cs" />
 		<Compile Include="Helpers\LocalizationTools.cs" />
 		<Compile Include="ItemsAPI.cs" />
+		<Compile Include="Patches\ExcelDataManager.cs" />
 		<Compile Include="Patches\Hub_Start.cs" />
+		<Compile Include="Patches\MaintenanceScene.cs" />
 		<Content Include="Directory.Build.props" />
 	</ItemGroup>
 
