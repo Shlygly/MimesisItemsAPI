@@ -10,12 +10,12 @@ namespace ItemsAPI.Patches
         {
             try
             {
-                ItemsAPI.Log("Initializing loot item builder...");
-                LootItemBuilder.Initialize();
-                int registeredItemsCount = LootItemBuilder.Items.Length;
+                ItemsAPI.Log("Initializing item builder...");
+                ItemBuilder.Initialize();
+                int registeredItemsCount = ItemBuilder.Items.Length;
                 ItemsAPI.Log($"Adding {registeredItemsCount} item(s)...");
-                int builtItemsCount = LootItemBuilder.BuildAllItems().Length;
-                ItemsAPI.Log($"{builtItemsCount} of {registeredItemsCount} loot item(s) added to the game !");
+                int builtItemsCount = ItemBuilder.Build().Length;
+                ItemsAPI.Log($"{builtItemsCount} of {registeredItemsCount} item(s) added to the game !");
             }
             catch (Exception e)
             {

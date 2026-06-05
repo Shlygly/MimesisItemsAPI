@@ -1,7 +1,6 @@
 using System.Collections.Immutable;
 using System.Reflection;
 using Bifrost.Cooked;
-using Bifrost.ItemMiscellany;
 using Bifrost.LocalizationData;
 using ItemsAPI.Descriptors;
 using ItemsAPI.Helpers;
@@ -10,15 +9,15 @@ using UnityEngine;
 namespace ItemsAPI.Builders
 {
     /// <summary>
-    /// Builder for loot items (ItemMiscellany).
+    /// Builder for items.
     /// </summary>
-    public static class LootItemBuilder
+    public static class ItemBuilder
     {
         private static MMSpriteTable iconSpriteTable;
         private static MMLootingObjectTable lootingObjectTable;
         private static DataManager dataManager;
         private static readonly Dictionary<string, AssetBundle> assets = [];
-        private static readonly List<LootItemDescriptor> items = [];
+        private static readonly List<ItemDescriptor> items = [];
 
         private static int GetNewItemMasterId()
         {
@@ -28,9 +27,9 @@ namespace ItemsAPI.Builders
         }
 
         /// <summary>
-        /// List of registered loot items built or to be built.
+        /// List of registered items built or to be built.
         /// </summary>
-        public static LootItemDescriptor[] Items { get { return [.. items]; } }
+        public static ItemDescriptor[] Items { get { return [.. items]; } }
 
         /// <summary>
         /// Initialize required objects for loot items builder.
@@ -56,11 +55,11 @@ namespace ItemsAPI.Builders
                 assets.Add(key, bundle);
         }
         /// <summary>
-        /// Register an item to be build with a LootItemDescriptor.
+        /// Register an item to be build with a ItemDescriptor.
         /// </summary>
-        /// <param name="itemDescriptor">The loot item descriptor.</param>
+        /// <param name="itemDescriptor">The item descriptor.</param>
         /// <returns>The registered loot item descriptor.</returns>
-        public static LootItemDescriptor RegisterItem(LootItemDescriptor itemDescriptor)
+        public static ItemDescriptor RegisterItem(ItemDescriptor itemDescriptor)
         {
             items.Add(itemDescriptor);
             return itemDescriptor;
@@ -73,10 +72,10 @@ namespace ItemsAPI.Builders
         /// <exception cref="KeyNotFoundException">Thrown if an asset could not be loaded from a bundle.</exception>
         /// <exception cref="MissingComponentException">Thrown if the LootingLevelObject component is missing from a prefab.</exception>
         /// <exception cref="Exception">Thrown if a property is missing from ExcelDataManager.</exception>
-        public static int[] BuildAllItems()
+        public static int[] Build()
         {
-            List<int> masterIds = [];
-            foreach (LootItemDescriptor itemDescriptor in items.OrderBy(item => item.LootingObjectId))
+            HashSet<int> masterIds = [];
+            foreach (ItemDescriptor itemDescriptor in items.OrderBy(item => item.LootingObjectId))
             {
                 int masterId = GetNewItemMasterId();
                 itemDescriptor.MasterId = masterId;
@@ -113,21 +112,30 @@ namespace ItemsAPI.Builders
                 lootingObjectTable.rows.Add(customRow);
                 lootingObjectTable.ClearSkinnedItemInfos();
 
-                LocalizationData_MasterData localizationData = itemDescriptor.GetLocalizationItemName();
+                LocalizationData_MasterData itemNameLocalizationData = itemDescriptor.GetLocalizationItemName();
+                LocalizationData_MasterData vendingMachineTooltipLocalizationData = itemDescriptor.GetLocalizationVendingMachineTooltip();
                 ImmutableDictionary<string, LocalizationData_MasterData> localizationUpdated = dataManager.ExcelDataManager.LocalizationDict
-                    .Remove(localizationData.key)
+                    .Remove(itemNameLocalizationData.key)
                     .Add(
-                        localizationData.key,
-                        localizationData
+                        itemNameLocalizationData.key,
+                        itemNameLocalizationData
                     );
+                if (itemDescriptor.DefaultVendingMachineTooltip.Length > 0)
+                {
+                    localizationUpdated = localizationUpdated
+                        .Remove(vendingMachineTooltipLocalizationData.key)
+                        .Add(
+                            vendingMachineTooltipLocalizationData.key,
+                            vendingMachineTooltipLocalizationData
+                        );
+                }
                 PropertyInfo localizationProp = typeof(ExcelDataManager).GetProperty(
                     "LocalizationDict",
                     BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
                 ) ?? throw new Exception("Could not find ExcelDataManager.LocalizationDict property.");
                 localizationProp.SetValue(dataManager.ExcelDataManager, localizationUpdated);
 
-                ItemMiscellany_MasterData data = itemDescriptor.GetItemMiscellany();
-                ItemMiscellanyInfo itemInfo = new(data);
+                ItemMasterInfo itemInfo = itemDescriptor.GetItemInfo();
 
                 ImmutableDictionary<int, ItemMasterInfo> updated =
                     dataManager.ExcelDataManager.ItemInfoDict.Remove(masterId).Add(masterId, itemInfo);

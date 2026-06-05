@@ -1,6 +1,6 @@
 using System.Reflection;
 using Bifrost.ConstEnum;
-using Bifrost.ItemMiscellany;
+using Bifrost.Cooked;
 using Bifrost.LocalizationData;
 using ItemsAPI.Enums;
 using ItemsAPI.Helpers;
@@ -8,9 +8,9 @@ using ItemsAPI.Helpers;
 namespace ItemsAPI.Descriptors
 {
     /// <summary>
-    /// A custom loot item descriptor
+    /// A custom item descriptor.
     /// </summary>
-    public class LootItemDescriptor(string lootingObjectId, string prefabAssetName, string defaultItemName)
+    public abstract class ItemDescriptor(string lootingObjectId, string prefabAssetName, string defaultItemName)
     {
         /// <summary>
         /// Unique item ID (automatically set on runtime).
@@ -45,6 +45,17 @@ namespace ItemsAPI.Descriptors
         /// Item localized names by language.
         /// </summary>
         public Dictionary<string, string> LocalizedItemNames { get; } = [];
+        /// <summary>
+        /// Tooltip as it will appear when pointing at a vending machine.
+        /// </summary>
+        /// <remarks>
+        /// Used only if there's no localized vending machine tooltip for the current language.
+        /// </remarks>
+        public string DefaultVendingMachineTooltip { get; set; } = "";
+        /// <summary>
+        /// Vending machine tooltip by language.
+        /// </summary>
+        public Dictionary<string, string> LocalizedVendingMachineTooltip { get; } = [];
 
         /// <summary>
         /// Minimum sell price.
@@ -101,15 +112,11 @@ namespace ItemsAPI.Descriptors
         /// <summary>
         /// Whether the item can be exchanged with heal bottle on vending machines.
         /// </summary>
-        public bool IsExchangeableOnVendingMachine { get; set; } = true;
+        public bool IsExchangeableOnVendingMachine { get; set; } = false;
         /// <summary>
         /// Whether the items in the tram are preserved when everybody dies on a map.
         /// </summary>
         public bool IsPreservedOnWipe { get; set; } = false;
-        /// <summary>
-        /// Whether it hides the camera when holding the item.
-        /// </summary>
-        public bool IsHidingCamera { get; set; } = false;
 
         /// <summary>
         /// Spawn rate of the item. The lower the value is the rarest the item will appear.
@@ -120,7 +127,7 @@ namespace ItemsAPI.Descriptors
         /// The chance of an item to spawn is also drived by its KeyGroup and the total quantity of
         /// items to spawn is limited by its mean price.
         /// </remarks>
-        public int DefaultSpawnRate { get; set; } = 105;
+        public int DefaultSpawnRate { get; set; } = 0;
         /// <summary>
         /// Spawn rate by map ID.
         /// </summary>
@@ -133,7 +140,7 @@ namespace ItemsAPI.Descriptors
         /// <param name="name">The name of the item.</param>
         /// <returns>The current instance.</returns>
         /// <exception cref="ArgumentException">Thrown if the lang parameter is not recognized by the game.</exception>
-        public LootItemDescriptor AddLocalizedItemName(string lang, string name)
+        public ItemDescriptor AddLocalizedItemName(string lang, string name)
         {
             if (!LocalizationTools.GetAvailableLocalizationKeys().Contains(lang))
                 throw new ArgumentException($"Invalid lang key : \"{lang}\" is not accepted by the game.");
@@ -146,14 +153,14 @@ namespace ItemsAPI.Descriptors
         /// <param name="names">A lang/name dictionnary.</param>
         /// <returns>The current instance.</returns>
         /// <exception cref="ArgumentException">Thrown if any lang parameter is not recognized by the game.</exception>
-        public LootItemDescriptor AddLocalizedItemName(IDictionary<string, string> names)
+        public ItemDescriptor AddLocalizedItemName(IDictionary<string, string> names)
         {
             foreach (KeyValuePair<string, string> langName in names)
                 AddLocalizedItemName(langName.Key, langName.Value);
             return this;
         }
         /// <summary>
-        /// Create a LocalizationData object for the current item.
+        /// Create a LocalizationData object for the current item's name.
         /// </summary>
         /// <returns>The LocalizationData_MasterData object</returns>
         public LocalizationData_MasterData GetLocalizationItemName()
@@ -169,6 +176,49 @@ namespace ItemsAPI.Descriptors
             }
             return data;
         }
+        /// <summary>
+        /// Defines the vending machine tooltip for a specific language.
+        /// </summary>
+        /// <param name="lang">The lang identifier.</param>
+        /// <param name="tooltip">The vending machine tooltip.</param>
+        /// <returns>The current instance.</returns>
+        /// <exception cref="ArgumentException">Thrown if the lang parameter is not recognized by the game.</exception>
+        public ItemDescriptor AddLocalizedVendingMachineTooltip(string lang, string tooltip)
+        {
+            if (!LocalizationTools.GetAvailableLocalizationKeys().Contains(lang))
+                throw new ArgumentException($"Invalid lang key : \"{lang}\" is not accepted by the game.");
+            LocalizedVendingMachineTooltip.Add(lang, tooltip);
+            return this;
+        }
+        /// <summary>
+        /// Defines the item's vending machine tooltip for multiple languages at the same time.
+        /// </summary>
+        /// <param name="tooltips">A lang/tooltip dictionnary.</param>
+        /// <returns>The current instance.</returns>
+        /// <exception cref="ArgumentException">Thrown if any lang parameter is not recognized by the game.</exception>
+        public ItemDescriptor AddLocalizedVendingMachineTooltip(IDictionary<string, string> tooltips)
+        {
+            foreach (KeyValuePair<string, string> langTooltip in tooltips)
+                AddLocalizedVendingMachineTooltip(langTooltip.Key, langTooltip.Value);
+            return this;
+        }
+        /// <summary>
+        /// Create a LocalizationData object for the current item's vending machine tooltip.
+        /// </summary>
+        /// <returns>The LocalizationData_MasterData object</returns>
+        public LocalizationData_MasterData GetLocalizationVendingMachineTooltip()
+        {
+            LocalizationData_MasterData data = new() { key = $"STRING_VENDING_MACHINE_TOOLTIP_{MasterId}" };
+            foreach (string lang in LocalizationTools.GetAvailableLocalizationKeys())
+            {
+                FieldInfo field = data.GetType().GetField(lang);
+                if (LocalizedVendingMachineTooltip.ContainsKey(lang))
+                    field.SetValue(data, LocalizedVendingMachineTooltip[lang]);
+                else
+                    field.SetValue(data, DefaultVendingMachineTooltip);
+            }
+            return data;
+        }
 
         /// <summary>
         /// Defines the spawn rate for a specific map ID.
@@ -176,7 +226,7 @@ namespace ItemsAPI.Descriptors
         /// <param name="mapId">The map ID.</param>
         /// <param name="spawnRate">The spawn rate.</param>
         /// <returns>The current instance.</returns>
-        public LootItemDescriptor SetMapSpawnRate(int mapId, int spawnRate)
+        public ItemDescriptor SetMapSpawnRate(int mapId, int spawnRate)
         {
             if (SpawnRateByMap.ContainsKey(mapId))
                 SpawnRateByMap[mapId] = spawnRate;
@@ -196,58 +246,9 @@ namespace ItemsAPI.Descriptors
         }
 
         /// <summary>
-        /// Create an ItemMiscellany object for the current item.
+        /// Create an ItemMasterInfo object for the current item.
         /// </summary>
-        /// <returns>The ItemMiscellany_MasterData object</returns>
-        public ItemMiscellany_MasterData GetItemMiscellany()
-        {
-            return new ItemMiscellany_MasterData()
-            {
-                id = MasterId,
-                name = $"STRING_ITEM_NAME_{MasterId}",
-                tool_tip_string = [$"STRING_ITEM_NAME_{MasterId}"],
-                looting_object_id = LootingObjectId,
-
-                price_for_sell_min = MinPrice,
-                price_for_sell_max = MaxPrice,
-                weight = Weight,
-
-                key_group = KeyGroup.ToGameString(),
-                item_drop_id = 0,
-                attach_socket_name = AttachSocketName,
-                puppet_handheld_state = (int)PuppetHandheldState,
-
-                forbid_change = ForbidChange,
-                use_vending_machine_exchange = IsExchangeableOnVendingMachine,
-                is_preserved_on_wipe = IsPreservedOnWipe,
-
-                accessory_group = 0,
-                is_hide_my_camera = IsHidingCamera,
-
-                handheld_auraskill_id = 0,
-                handheld_abnormal_id = 0,
-
-                spawn_fieldskill_id = 0,
-                spawn_fieldskill_env_condition = 0,
-                spawn_fieldskill_enclosure_condition = 0,
-                spawn_fieldskill_time_min = 0,
-                spawn_fieldskill_time_max = 0,
-                spawn_fieldskill_wait_time = 0,
-                fieldskill_spawn_rate = 0,
-                spawn_fieldskill_wait_effect = [],
-
-                scrap_animation_state_name = string.Empty,
-                is_moving_scrap_animation = false,
-                scrap_animation_loop = false,
-
-                use_bonus_item = PosterIconSpriteId.Length > 0,
-                sound_aggro_per_use = 0,
-                sound_aggro_in_hand_per_tick = 0,
-                sound_aggro_in_hand_toggle_on_per_tick = 0,
-                hide_item_by_emote = IsHideWhenEmote,
-                is_promotion_item = false,
-                is_promotion_item_hidden = false,
-            };
-        }
+        /// <returns>The ItemMasterInfo object</returns>
+        public abstract ItemMasterInfo GetItemInfo();
     }
 }
